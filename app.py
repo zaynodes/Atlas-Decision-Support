@@ -18,8 +18,10 @@ from atlas_rag import config  # noqa: E402
 from atlas_rag.cli import build, make_agent  # noqa: E402
 from atlas_rag.generator import generator_from_key  # noqa: E402
 import present_tools  # noqa: E402
+import ui_style as ui  # noqa: E402
 
 st.set_page_config(page_title="Atlas Decision Support", page_icon="🧭", layout="wide")
+st.markdown(ui.CSS, unsafe_allow_html=True)
 
 REPO_URL = "https://github.com/zaynodes/atlas-decision-support"
 EXAMPLES = [
@@ -99,6 +101,20 @@ with st.sidebar:
 
 
 # ------------------------------------------------------------------- the demo
+def tidy(text: str) -> str:
+    """Put a blank line after each bold heading so the heading sits above its text."""
+    return text.replace("**\n", "**\n\n")
+
+
+def typing(text: str):
+    """Yield the answer a few words at a time so it types out on screen."""
+    import time
+    words = text.split(" ")
+    for i in range(0, len(words), 3):
+        yield " ".join(words[i:i + 3]) + " "
+        time.sleep(0.03)
+
+
 def render_demo():
     """The chat: example buttons, answers with citations, sources, memory."""
     if not st.session_state.chat:
@@ -109,18 +125,25 @@ def render_demo():
                 st.session_state.pending = ex
                 st.rerun()
 
-    for q, ans in st.session_state.chat:
+    newest = st.session_state.pop("stream_idx", None)
+    for idx, (q, ans) in enumerate(st.session_state.chat):
         with st.chat_message("user"):
             st.write(q)
         with st.chat_message("assistant"):
+            st.markdown(ui.badge(ans.confidence), unsafe_allow_html=True)
             if ans.followup:
                 st.caption("Follow-up: searched with your earlier question as context.")
-            st.markdown(ans.text)
+            if idx == newest:
+                st.write_stream(typing(tidy(ans.text)))
+            else:
+                st.markdown(tidy(ans.text))
             if ans.sources:
-                with st.expander(f"Sources ({len(ans.sources)})"):
-                    for s in ans.sources:
-                        st.markdown(f"**[{s.n}] {s.title}** - {s.section} · similarity {s.score:.2f} · {s.visibility}")
-                        st.caption(s.text)
+                st.markdown("**Passages used** (similarity)")
+                st.markdown(ui.source_bars(ans.sources), unsafe_allow_html=True)
+                with st.expander(f"Read the {len(ans.sources)} passages"):
+                    for sc in ans.sources:
+                        st.markdown(f"**[{sc.n}] {sc.title}** - {sc.section} · {sc.visibility}")
+                        st.caption(sc.text)
             st.caption(f"Generator: {ans.backend}")
 
     question = st.chat_input("Ask a decision question") or st.session_state.pending
@@ -129,67 +152,62 @@ def render_demo():
         ans = agent.ask(question, mode=mode, role=role, k=k,
                         generator=st.session_state.get("user_gen"), history=st.session_state.history)
         st.session_state.chat.append((question, ans))
+        st.session_state.stream_idx = len(st.session_state.chat) - 1
         st.rerun()
 
 
 # ---------------------------------------------------------------------- slides
 def slide_title():
-    st.markdown("# Atlas Decision Support")
-    st.markdown("### A RAG-based AI agent for strategy decisions")
+    st.markdown(ui.hero("Atlas Decision Support", "A RAG-based AI agent that answers strategy questions from your own documents, with citations.",
+                        "Zaheer Gray · Artificial Intelligence Management · Farmingdale State College",
+                        ["Retrieval-augmented generation", "Cited answers", "Confidence levels", "Role-based access"]),
+                unsafe_allow_html=True)
     st.write("")
-    st.markdown("**Zaheer Gray** · Artificial Intelligence Management · Farmingdale State College")
-    st.markdown("Phase 2 of my Atlas project: from a rule-based assistant to an agent that answers from documents.")
-    st.caption(REPO_URL)
+    st.markdown(ui.pipeline(), unsafe_allow_html=True)
+    st.caption(f"Phase 2 of my Atlas project · {REPO_URL}")
 
 
 def slide_problem():
     st.markdown("## From Phase 1 to Phase 2")
-    st.markdown(
-        "In Phase 1 I built a rule-based enterprise chatbot that helps sales reps decide what to do next. "
-        "It worked, but I ended that presentation with three limits. Phase 2 answers each one."
-    )
-    st.table({
-        "Phase 1 limit": [
-            "All of the brand knowledge was sent with every question, which does not scale as documents are added",
-            "Answers named their source, but gave no sign of how sure they were",
-            "Matching depended on rules and keywords I wrote by hand",
-        ],
-        "What Phase 2 does": [
-            f"Retrieval: only the {config.TOP_K} most relevant passages go to the model",
-            "Numbered citations [n] on every point, and a confidence level taken from the retrieval scores",
-            "Embeddings and a vector index find passages by meaning, with no hand-written rules per topic",
-        ],
-    })
-    st.info("Goal: an agent that finds the relevant passages first, writes a cited answer from them, "
-            "says how confident it is, and refuses when the documents do not cover the question. "
-            "The Phase 1 safeguards carry over: public and internal data stay separate, and a person approves every action.")
+    st.markdown("Phase 1 was a rule-based enterprise chatbot that helps sales reps decide what to do next. "
+                "I ended that presentation with three limits. Phase 2 answers each one.")
+    st.markdown(ui.compare_cards([
+        ("All of the brand knowledge was sent with every question, which does not scale as documents are added",
+         f"Retrieval: only the {config.TOP_K} most relevant passages go to the model"),
+        ("Answers named their source, but gave no sign of how sure they were",
+         "Numbered citations [n] on every point, and a confidence level taken from the retrieval scores"),
+        ("Matching depended on rules and keywords I wrote by hand",
+         "Embeddings and a vector index find passages by meaning, with no hand-written rules per topic"),
+    ]), unsafe_allow_html=True)
+    st.markdown(ui.card("The goal", "Find the relevant passages first, write a cited answer from them, say how confident it is, and "
+                        "refuse when the documents do not cover the question. Public and internal data stay separate, and a person "
+                        "approves every action.", "warn"), unsafe_allow_html=True)
 
 
 def slide_architecture():
     st.markdown("## How it works")
-    st.image(str(ROOT / "docs" / "img" / "architecture.png"))
+    st.markdown(ui.pipeline(), unsafe_allow_html=True)
     st.markdown(
         "The top lane runs when documents change. The bottom lane runs for every question: the retriever embeds "
         "the question, searches the same index, drops anything the user's role may not see, and gives the top four "
-        "passages to the generator."
-    )
+        "passages to the generator.")
+    with st.expander("Static version of this diagram"):
+        st.image(str(ROOT / "docs" / "img" / "architecture.png"))
 
 
 def slide_retrieval():
     st.markdown("## Retrieval-augmented generation, step by step")
     e = agent.retriever.embedder
     idx = agent.retriever.index
-    st.table({
-        "Step": ["1. Prepare data", "2. Embed", "3. Vector database", "4. Retrieve", "5. Generate"],
-        "What I built": [
-            f"{len({c.doc for c in idx.chunks})} documents split by heading into {config.CHUNK_WORDS}-word chunks "
-            f"with {config.CHUNK_OVERLAP}-word overlap ({len(idx.chunks)} chunks)",
-            f"{e.name}, {idx.dim} dimensions",
-            f"FAISS IndexFlatIP ({idx.backend} in this run), saved to index/",
-            f"Top {config.TOP_K} chunks by cosine similarity, filtered by role",
-            "Claude writes the answer from the numbered passages, or an extractive generator copies key sentences",
-        ],
-    })
+    st.markdown(ui.steps([
+        ("Prepare data", f"{len(idx.chunks)} chunks",
+         f"{len({c.doc for c in idx.chunks})} documents split by heading into {config.CHUNK_WORDS}-word chunks, {config.CHUNK_OVERLAP}-word overlap"),
+        ("Embed", f"{idx.dim} dims", f"{e.name} turns every chunk and question into a vector"),
+        ("Vector database", "FAISS", f"IndexFlatIP ({idx.backend} in this run), saved to index/"),
+        ("Retrieve", f"top {config.TOP_K}", "Closest chunks by cosine similarity, filtered by the user's role"),
+        ("Generate", "cited", "Claude or an offline generator writes from the numbered passages only"),
+    ]), unsafe_allow_html=True)
+    st.write("")
     st.markdown("Every point carries a citation like **[2]**. Confidence comes from the similarity scores and how many "
                 "documents agree, never from the model's own claim.")
 
@@ -198,14 +216,13 @@ def slide_tree():
     st.markdown("## How the agent decides")
     left, right = st.columns([3, 2])
     left.image(str(ROOT / "docs" / "img" / "decision_tree.png"))
-    right.markdown(
-        "**Three decisions for every question**\n\n"
-        "1. Is it a short follow-up like *What are the risks?* If so, borrow the topic of the last question.\n"
-        "2. Is the best match strong enough? Below the minimum score the agent declines and logs the question "
-        "so the team knows what content is missing.\n"
-        "3. How confident should it be? High needs a strong match across two or more documents.\n\n"
-        "The agent never takes an action. Every answer is a draft for a person to review."
-    )
+    with right:
+        st.markdown(ui.card("1 · Is it a follow-up?", "A short question like \"What are the risks?\" borrows the topic of the last question.", "good"), unsafe_allow_html=True)
+        st.write("")
+        st.markdown(ui.card("2 · Is the evidence strong enough?", "Below the minimum score the agent declines and logs the question, so the team knows what content is missing.", "warn"), unsafe_allow_html=True)
+        st.write("")
+        st.markdown(ui.card("3 · How confident?", "High needs a strong match across two or more documents. Medium needs a good match. Everything else is Low.", "bad"), unsafe_allow_html=True)
+        st.caption("The agent never takes an action. Every answer is a draft for a person to review.")
 
 
 def slide_demo():
@@ -221,21 +238,24 @@ def slide_eval():
     if not r:
         st.warning("No results yet. Run `cd src && python -m atlas_rag.evaluate` to measure the agent.")
         return
-    st.write(f"Measured on {r['date']} with **{r['embedder']}** ({r['index']}), top {r['k']} passages, extractive generator.")
     d, p = r["direct"], r["paraphrased"]
-    st.table({
-        "Question set": [f"Direct wording ({d['questions']} questions)", f"Paraphrased ({p['questions']} questions)"],
-        f"Right document in top {r['k']}": [f"{d['hit_at_k']:.0%}", f"{p['hit_at_k']:.0%}"],
-        "Right document first": [f"{d['top1']:.0%}", f"{p['top1']:.0%}"],
-        "Mean reciprocal rank": [d["mrr"], p["mrr"]],
-    })
-    c1, c2 = st.columns(2)
-    c1.metric("Off-topic questions declined", f"{r['off_topic_declined']} of {r['off_topic_total']}")
-    c2.metric("Internal passages reachable by the public role", r["public_leaks"])
+    st.caption(f"Measured on {r['date']} with {r['embedder']} ({r['index']}), top {r['k']} passages, extractive generator.")
+    st.markdown(ui.metrics([
+        ui.metric("Direct questions found", d["hit_at_k"], f"{d['questions']} questions, right document in top {r['k']}", pct=True),
+        ui.metric("Paraphrased found", p["hit_at_k"], f"{p['questions']} questions, little word overlap", pct=True),
+        ui.metric("Off-topic declined", f"{r['off_topic_declined']} / {r['off_topic_total']}", "refused instead of guessing"),
+        ui.metric("Role leaks", r["public_leaks"], "internal passages the public role could reach"),
+    ]), unsafe_allow_html=True)
+    st.write("")
+    st.markdown(ui.bars([
+        (f"Direct · in top {r['k']}", d["hit_at_k"], False), ("Direct · ranked first", d["top1"], False),
+        (f"Paraphrased · in top {r['k']}", p["hit_at_k"], True), ("Paraphrased · ranked first", p["top1"], True),
+    ]), unsafe_allow_html=True)
+    st.write("")
     if r["embedder"].startswith("hashing"):
         st.info("This run used the offline word-matching embedder. It does well when a question reuses the documents' "
-                "words and struggles with paraphrases, which is the case for semantic embeddings. Run "
-                "`python -m atlas_rag.evaluate` on a machine with Sentence-Transformers installed to measure those.")
+                "words and struggles with paraphrases. Run `python -m atlas_rag.evaluate` with Sentence-Transformers "
+                "installed to measure semantic matching.")
     else:
         st.success("This run used semantic embeddings, so paraphrased questions can match by meaning, not only by shared words.")
     st.caption("Questions are in eval/questions.json. The corpus is small (8 documents, 31 chunks), so these numbers "
@@ -244,32 +264,38 @@ def slide_eval():
 
 def slide_limits():
     st.markdown("## Limitations and next steps")
-    st.markdown(
-        "**Limitations**\n"
-        "- Eight fictional documents is a small corpus, so the evaluation is a sanity check.\n"
-        "- Confidence thresholds were set by hand, not calibrated on a large test set.\n"
-        "- Role filtering happens after searching a flat index, which is fine for hundreds of documents, not millions.\n"
-        "- Follow-up handling uses simple word cues, so an unusual follow-up may lose the topic.\n"
-        "- Answers are only as current as the documents.\n\n"
-        "**Next steps**\n"
-        "- Grow the test set and tune the confidence thresholds on it.\n"
-        "- Add a re-ranker and PDF and Word ingestion.\n"
-        "- Filter by role inside the index.\n"
-        "- Let the language model rewrite follow-ups into standalone questions.\n"
-        "- Show each source's date and flag old ones."
-    )
+    left, right = st.columns(2)
+    with left:
+        st.markdown("### Limitations")
+        st.markdown(ui.card_list([
+            ("Small corpus", "Eight fictional documents, so the evaluation is a sanity check."),
+            ("Hand-set thresholds", "Confidence cut-offs were not calibrated on a large test set."),
+            ("Flat index", "Role filtering after search suits hundreds of documents, not millions."),
+            ("Simple follow-ups", "Word cues can miss an unusual follow-up."),
+            ("Document freshness", "Answers are only as current as the documents."),
+        ], "bad"), unsafe_allow_html=True)
+    with right:
+        st.markdown("### Next steps")
+        st.markdown(ui.card_list([
+            ("Bigger test set", "Grow it and tune the confidence thresholds on it."),
+            ("Re-ranker and more formats", "Add a re-ranker plus PDF and Word ingestion."),
+            ("Filter inside the index", "Apply the role rule during search."),
+            ("LLM follow-up rewrite", "Let the model turn follow-ups into standalone questions."),
+            ("Source dates", "Show each source's date and flag old ones."),
+        ], "good"), unsafe_allow_html=True)
 
 
 def slide_end():
-    st.markdown("## Code and thank you")
+    st.markdown(ui.hero("Thank you", "Questions?", "Zaheer Gray · Farmingdale State College", ["Open source", "Runs offline", "Bring your own API key"]),
+                unsafe_allow_html=True)
+    st.write("")
     st.markdown(f"**Code:** {REPO_URL}")
-    st.code("git clone https://github.com/zaynodes/atlas-decision-support\n"
-            "cd atlas-decision-support\n"
+    st.code("git clone https://github.com/zaynodes/Atlas-Decision-Support\n"
+            "cd Atlas-Decision-Support\n"
             "pip install -r requirements.txt\n"
             "cd src && python -m atlas_rag.cli build && python -m atlas_rag.evaluate\n"
             "cd .. && streamlit run app.py", language="bash")
-    st.markdown("Set `ANTHROPIC_API_KEY` for language-model answers. Without it the agent runs in extractive mode.")
-    st.markdown("**Questions?**")
+    st.caption("Paste an Anthropic or OpenAI key in the sidebar for language-model answers. Without one the agent answers from the documents directly.")
 
 
 SLIDES = [("Title", slide_title), ("Phase 1 to Phase 2", slide_problem), ("How it works", slide_architecture),
@@ -287,7 +313,8 @@ def presentation():
         if pick != i:
             st.session_state.slide = pick
             st.rerun()
-    SLIDES[i][1]()
+    with st.container(key=f"slide-{i}"):
+        SLIDES[i][1]()
     st.write("")
     st.progress((i + 1) / n, text=f"Slide {i + 1} of {n}")
     prev_col, _, next_col = st.columns([1, 6, 1])

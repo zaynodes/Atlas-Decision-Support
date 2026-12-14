@@ -25,7 +25,10 @@ SCRIPT = r"""
   function clickButton(label) {
     const b = Array.from(D.querySelectorAll('button')).find(
       x => x.innerText.trim().includes(label) && !x.disabled);
-    if (b) b.click();
+    if (b) {
+      b.click();
+      setTimeout(() => { const m = D.querySelector('[data-testid="stMain"]'); if (m) m.scrollTo({ top: 0, behavior: 'smooth' }); }, 350);
+    }
   }
   D.addEventListener('keydown', function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -49,12 +52,12 @@ SCRIPT = r"""
       font-weight:600;margin-bottom:6px}
     #atlas-rec .x{cursor:pointer;color:#7b8794;padding:0 4px}
     #atlas-rec video{width:160px;height:160px;border-radius:50%;object-fit:cover;background:#111;
-      display:block;margin:0 auto 6px;transform:scaleX(-1)}
+      display:none;margin:0 auto 6px;transform:scaleX(-1)}
     #atlas-rec button{width:100%;border:0;border-radius:8px;padding:7px;cursor:pointer;
       font-weight:600;margin-top:4px;background:#e8eef5;color:#1f3a5f}
     #atlas-rec button.go{background:#c62828;color:#fff}
     #atlas-rec .msg{font-size:11.5px;color:#52606d;margin-top:4px;line-height:1.3}
-    #atlas-pill{position:fixed;top:64px;right:16px;z-index:99999;background:#1f3a5f;color:#fff;
+    #atlas-pill{position:fixed;top:68px;right:16px;z-index:99999;background:#1f3a5f;color:#fff;
       border-radius:999px;padding:7px 14px;font:600 13px system-ui,sans-serif;cursor:pointer;
       box-shadow:0 2px 10px rgba(0,0,0,.25);display:none}`;
   D.head.appendChild(css);
@@ -68,7 +71,8 @@ SCRIPT = r"""
     <button class="rec">Start recording</button>
     <div class="msg">Arrow keys change slides.</div>`;
   const pill = D.createElement('div');
-  pill.id = 'atlas-pill'; pill.textContent = 'Recorder';
+  pill.id = 'atlas-pill'; pill.textContent = '● Recorder';
+  panel.style.display = 'none'; pill.style.display = 'block';
   D.body.appendChild(panel); D.body.appendChild(pill);
 
   const $ = s => panel.querySelector(s);
@@ -95,11 +99,11 @@ SCRIPT = r"""
 
   async function cameraOn() {
     camStream = await P.navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 640 }, audio: false });
-    vid.srcObject = camStream; camBtn.textContent = 'Turn camera off';
+    vid.srcObject = camStream; vid.style.display = 'block'; camBtn.textContent = 'Turn camera off';
   }
   function cameraOff() {
     if (camStream) camStream.getTracks().forEach(t => t.stop());
-    camStream = null; vid.srcObject = null; camBtn.textContent = 'Turn camera on';
+    camStream = null; vid.srcObject = null; vid.style.display = 'none'; camBtn.textContent = 'Turn camera on';
   }
   camBtn.onclick = async () => {
     try { camStream ? cameraOff() : await cameraOn(); }
