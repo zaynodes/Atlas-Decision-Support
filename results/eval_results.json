@@ -1,0 +1,305 @@
+{
+ "date": "2026-12-14",
+ "embedder": "hashing-1024",
+ "index": "numpy, 31 chunks",
+ "k": 4,
+ "direct": {
+  "questions": 17,
+  "hit_at_k": 1.0,
+  "top1": 1.0,
+  "mrr": 1.0,
+  "refused": 0,
+  "confidence": {
+   "Medium": {
+    "answers": 14,
+    "top1_correct": 14
+   },
+   "High": {
+    "answers": 3,
+    "top1_correct": 3
+   }
+  },
+  "rows": [
+   {
+    "question": "Should we open a pilot in a new region before a full expansion, and how big should it be?",
+    "expected": "southeast-expansion-case-study",
+    "role": "public",
+    "rank": 1,
+    "top_doc": "southeast-expansion-case-study",
+    "top_score": 0.204,
+    "confidence": "Medium",
+    "refused": false
+   },
+   {
+    "question": "What slowed dealer recruitment when we entered a new market?",
+    "expected": "southeast-expansion-case-study",
+    "role": "public",
+    "rank": 1,
+    "top_doc": "southeast-expansion-case-study",
+    "top_score": 0.196,
+    "confidence": "Medium",
+    "refused": false
+   },
+   {
+    "question": "How much did the pilot dealers grow their orders in the first year?",
+    "expected": "southeast-expansion-case-study",
+    "role": "public",
+    "rank": 1,
+    "top_doc": "southeast-expansion-case-study",
+    "top_score": 0.224,
+    "confidence": "Medium",
+    "refused": false
+   },
+   {
+    "question": "What helped us enter Mexico and Brazil faster?",
+    "expected": "emerging-market-launch-review",
+    "role": "public",
+    "rank": 1,
+    "top_doc": "emerging-market-launch-review",
+    "top_score": 0.135,
+    "confidence": "Medium",
+    "refused": false
+   },
+   {
+    "question": "What currency and border problems hurt the emerging market pilots?",
+    "expected": "emerging-market-launch-review",
+    "role": "public",
+    "rank": 1,
+    "top_doc": "emerging-market-launch-review",
+    "top_score": 0.202,
+    "confidence": "Medium",
+    "refused": false
+   },
+   {
+    "question": "What did we learn from the Summit Crest launch?",
+    "expected": "product-launch-playbook-summit-crest",
+    "role": "public",
+    "rank": 1,
+    "top_doc": "product-launch-playbook-summit-crest",
+    "top_score": 0.207,
+    "confidence": "Medium",
+    "refused": false
+   },
+   {
+    "question": "Why did the earlier Ridge refresh cause returns and complaints?",
+    "expected": "product-launch-playbook-summit-crest",
+    "role": "public",
+    "rank": 1,
+    "top_doc": "product-launch-playbook-summit-crest",
+    "top_score": 0.29,
+    "confidence": "Medium",
+    "refused": false
+   },
+   {
+    "question": "When is a regional warehouse worth adding?",
+    "expected": "regional-warehouse-strategy",
+    "role": "public",
+    "rank": 1,
+    "top_doc": "regional-warehouse-strategy",
+    "top_score": 0.289,
+    "confidence": "Medium",
+    "refused": false
+   },
+   {
+    "question": "How much did a regional warehouse shorten lead times?",
+    "expected": "regional-warehouse-strategy",
+    "role": "public",
+    "rank": 1,
+    "top_doc": "regional-warehouse-strategy",
+    "top_score": 0.267,
+    "confidence": "Medium",
+    "refused": false
+   },
+   {
+    "question": "How much did outsourcing dealer support to a call center save?",
+    "expected": "dealer-support-outsourcing-review",
+    "role": "public",
+    "rank": 1,
+    "top_doc": "dealer-support-outsourcing-review",
+    "top_score": 0.349,
+    "confidence": "Medium",
+    "refused": false
+   },
+   {
+    "question": "Why did dealer satisfaction drop after support was outsourced?",
+    "expected": "dealer-support-outsourcing-review",
+    "role": "public",
+    "rank": 1,
+    "top_doc": "dealer-support-outsourcing-review",
+    "top_score": 0.21,
+    "confidence": "Medium",
+    "refused": false
+   },
+   {
+    "question": "What are the risks of an AI chat assistant for dealers?",
+    "expected": "ai-assistant-rollout-review",
+    "role": "public",
+    "rank": 1,
+    "top_doc": "ai-assistant-rollout-review",
+    "top_score": 0.446,
+    "confidence": "High",
+    "refused": false
+   },
+   {
+    "question": "How should we handle questions the assistant could not answer?",
+    "expected": "ai-assistant-rollout-review",
+    "role": "public",
+    "rank": 1,
+    "top_doc": "ai-assistant-rollout-review",
+    "top_score": 0.233,
+    "confidence": "Medium",
+    "refused": false
+   },
+   {
+    "question": "What are the risks of giving a managed service provider access to our systems?",
+    "expected": "it-operations-outsourcing-assessment",
+    "role": "internal",
+    "rank": 1,
+    "top_doc": "it-operations-outsourcing-assessment",
+    "top_score": 0.253,
+    "confidence": "Medium",
+    "refused": false
+   },
+   {
+    "question": "Should the helpdesk and backups be outsourced first?",
+    "expected": "it-operations-outsourcing-assessment",
+    "role": "internal",
+    "rank": 1,
+    "top_doc": "it-operations-outsourcing-assessment",
+    "top_score": 0.337,
+    "confidence": "High",
+    "refused": false
+   },
+   {
+    "question": "What discount do tier A dealers get?",
+    "expected": "dealer-pricing-and-pitch-notes",
+    "role": "internal",
+    "rank": 1,
+    "top_doc": "dealer-pricing-and-pitch-notes",
+    "top_score": 0.413,
+    "confidence": "Medium",
+    "refused": false
+   },
+   {
+    "question": "Which door series should we lead with for coastal builders?",
+    "expected": "dealer-pricing-and-pitch-notes",
+    "role": "internal",
+    "rank": 1,
+    "top_doc": "dealer-pricing-and-pitch-notes",
+    "top_score": 0.36,
+    "confidence": "High",
+    "refused": false
+   }
+  ]
+ },
+ "paraphrased": {
+  "questions": 7,
+  "hit_at_k": 0.571,
+  "top1": 0.143,
+  "mrr": 0.286,
+  "refused": 3,
+  "confidence": {
+   "Low": {
+    "answers": 6,
+    "top1_correct": 1
+   },
+   "Medium": {
+    "answers": 1,
+    "top1_correct": 0
+   }
+  },
+  "rows": [
+   {
+    "question": "Would handing tech support to an outside firm let us cut staff costs?",
+    "expected": "it-operations-outsourcing-assessment",
+    "role": "internal",
+    "rank": 4,
+    "top_doc": "dealer-support-outsourcing-review",
+    "top_score": 0.117,
+    "confidence": "Low",
+    "refused": false
+   },
+   {
+    "question": "Can a chatbot accidentally leak confidential information to outsiders?",
+    "expected": "ai-assistant-rollout-review",
+    "role": "public",
+    "rank": null,
+    "top_doc": "product-launch-playbook-summit-crest",
+    "top_score": 0.064,
+    "confidence": "Low",
+    "refused": true
+   },
+   {
+    "question": "Is shipping from one central factory cheaper than stocking goods closer to customers?",
+    "expected": "regional-warehouse-strategy",
+    "role": "public",
+    "rank": 2,
+    "top_doc": "dealer-support-outsourcing-review",
+    "top_score": 0.145,
+    "confidence": "Medium",
+    "refused": false
+   },
+   {
+    "question": "What goes wrong when we charge too much at launch?",
+    "expected": "product-launch-playbook-summit-crest",
+    "role": "public",
+    "rank": 1,
+    "top_doc": "product-launch-playbook-summit-crest",
+    "top_score": 0.1,
+    "confidence": "Low",
+    "refused": true
+   },
+   {
+    "question": "Which tactics got us started faster in foreign markets?",
+    "expected": "emerging-market-launch-review",
+    "role": "public",
+    "rank": 4,
+    "top_doc": "regional-warehouse-strategy",
+    "top_score": 0.108,
+    "confidence": "Low",
+    "refused": false
+   },
+   {
+    "question": "How much cheaper do our best customers buy than list price?",
+    "expected": "dealer-pricing-and-pitch-notes",
+    "role": "internal",
+    "rank": null,
+    "top_doc": "dealer-support-outsourcing-review",
+    "top_score": 0.111,
+    "confidence": "Low",
+    "refused": false
+   },
+   {
+    "question": "Why were some early partners unhappy and quit the trial?",
+    "expected": "southeast-expansion-case-study",
+    "role": "public",
+    "rank": null,
+    "top_doc": "product-launch-playbook-summit-crest",
+    "top_score": 0.068,
+    "confidence": "Low",
+    "refused": true
+   }
+  ]
+ },
+ "off_topic_total": 4,
+ "off_topic_declined": 4,
+ "public_leaks": 0,
+ "off_topic": [
+  {
+   "question": "What is the capital of France?",
+   "refused": true
+  },
+  {
+   "question": "How do I bake sourdough bread?",
+   "refused": true
+  },
+  {
+   "question": "Who won the 2022 World Cup?",
+   "refused": true
+  },
+  {
+   "question": "What is the weather forecast for tomorrow?",
+   "refused": true
+  }
+ ]
+}

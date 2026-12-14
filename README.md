@@ -16,7 +16,8 @@ Author: Zaheer Gray. Course project: RAG-Based AI Agent.
 | Source citations | every claim is tagged `[n]` and the sources are listed with similarity scores |
 | Decision Summary mode | `mode="summary"`: key factors, recommended actions, uncertainty, plus a confidence level |
 | Multi-turn memory | `AtlasAgent.history`; short follow-ups such as "What are the risks?" reuse the earlier topic |
-| Interface | `app.py` (Streamlit) and `src/atlas_rag/cli.py` |
+| Interface | `app.py` (Streamlit, with a built-in presentation mode) and `src/atlas_rag/cli.py` |
+| Evaluation | `src/atlas_rag/evaluate.py` with the questions in `eval/questions.json` |
 
 ## Atlas safeguards carried over
 
@@ -35,6 +36,28 @@ python -m atlas_rag.cli build       # run from the src/ folder, or set PYTHONPAT
 streamlit run app.py
 ```
 
+## Presentation mode
+
+`streamlit run app.py` opens one window with two views. **Presentation** is a nine-slide deck about the project (problem, architecture, RAG steps, decision tree, live demo, evaluation, limitations, code). The live demo and the evaluation results are inside the deck, so nothing has to be switched between during a talk. **Live demo** shows the agent on its own. The sidebar keeps the role, answer style and number of passages available on every slide.
+
+## Evaluation
+
+```bash
+cd src
+python -m atlas_rag.evaluate
+```
+
+This runs the agent on `eval/questions.json` and writes `results/eval_results.json`, which the evaluation slide reads. It measures how often the right document is among the top four passages (hit@4), how often it is first, the mean reciprocal rank, whether off-topic questions are declined, and whether any internal passage can reach the public role.
+
+Results from the offline embedder (hashing, 1,024 dimensions) on 2026-12-14:
+
+| Question set | Questions | Right document in top 4 | Right document first | MRR |
+|---|---|---|---|---|
+| Direct wording | 17 | 100% | 100% | 1.00 |
+| Paraphrased | 7 | 57% | 14% | 0.29 |
+
+All 4 off-topic questions were declined, and no internal passage reached the public role. The offline embedder matches on shared words, so it does well when a question reuses the documents' wording and poorly on paraphrases. That is the gap semantic embeddings are meant to close. Run the command above with Sentence-Transformers installed to measure that, and the slide updates itself.
+
 Command line:
 
 ```bash
@@ -47,10 +70,10 @@ python -m atlas_rag.cli chat
 ## Tests
 
 ```bash
-python -m unittest discover -s tests
+python -m pytest -q
 ```
 
-The tests need no network and no API key. They cover chunking, index save and load, stale-index rebuilds, the public and internal access rule, refusals, follow-ups, both answer modes, and the Claude path using a fake client.
+There are 27 tests. They need no network and no API key. They cover chunking, index save and load, stale-index rebuilds, the public and internal access rule, refusals, follow-ups, both answer modes, the Claude path using a fake client, the evaluation (including that no internal passage leaks), and that every slide of the app renders.
 
 ## Adding your own documents
 
@@ -69,7 +92,8 @@ Use `##` headings for sections such as Benefits, Risks and Recommendation. The i
 
 * The sample documents are fictional (the company Harborline).
 * The offline fallback embedder is lexical, not semantic. Use Sentence-Transformers for real use.
-* The code here was tested with the fallback embedder and the extractive generator. The Sentence-Transformers model and the live Claude call were not run in the build environment, and the Claude path was tested with a fake client.
+* The tests and the evaluation above were run with the fallback embedder and the extractive generator. The Sentence-Transformers model and the live Claude call were not run in the build environment, and the Claude path was tested with a fake client.
+* The evaluation set is small (24 questions about the documents plus 4 off-topic ones, over 8 documents) and was written by the author, so it is a sanity check and not a benchmark.
 * Access filtering happens after the search over a flat index. That is fine for hundreds of documents. For large collections, filter inside the index.
 * Output is only as good as the documents. Outdated documents give outdated advice.
 

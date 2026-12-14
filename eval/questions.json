@@ -1,0 +1,132 @@
+{
+  "in_scope": [
+    {
+      "q": "Should we open a pilot in a new region before a full expansion, and how big should it be?",
+      "doc": "southeast-expansion-case-study",
+      "role": "public"
+    },
+    {
+      "q": "What slowed dealer recruitment when we entered a new market?",
+      "doc": "southeast-expansion-case-study",
+      "role": "public"
+    },
+    {
+      "q": "How much did the pilot dealers grow their orders in the first year?",
+      "doc": "southeast-expansion-case-study",
+      "role": "public"
+    },
+    {
+      "q": "What helped us enter Mexico and Brazil faster?",
+      "doc": "emerging-market-launch-review",
+      "role": "public"
+    },
+    {
+      "q": "What currency and border problems hurt the emerging market pilots?",
+      "doc": "emerging-market-launch-review",
+      "role": "public"
+    },
+    {
+      "q": "What did we learn from the Summit Crest launch?",
+      "doc": "product-launch-playbook-summit-crest",
+      "role": "public"
+    },
+    {
+      "q": "Why did the earlier Ridge refresh cause returns and complaints?",
+      "doc": "product-launch-playbook-summit-crest",
+      "role": "public"
+    },
+    {
+      "q": "When is a regional warehouse worth adding?",
+      "doc": "regional-warehouse-strategy",
+      "role": "public"
+    },
+    {
+      "q": "How much did a regional warehouse shorten lead times?",
+      "doc": "regional-warehouse-strategy",
+      "role": "public"
+    },
+    {
+      "q": "How much did outsourcing dealer support to a call center save?",
+      "doc": "dealer-support-outsourcing-review",
+      "role": "public"
+    },
+    {
+      "q": "Why did dealer satisfaction drop after support was outsourced?",
+      "doc": "dealer-support-outsourcing-review",
+      "role": "public"
+    },
+    {
+      "q": "What are the risks of an AI chat assistant for dealers?",
+      "doc": "ai-assistant-rollout-review",
+      "role": "public"
+    },
+    {
+      "q": "How should we handle questions the assistant could not answer?",
+      "doc": "ai-assistant-rollout-review",
+      "role": "public"
+    },
+    {
+      "q": "What are the risks of giving a managed service provider access to our systems?",
+      "doc": "it-operations-outsourcing-assessment",
+      "role": "internal"
+    },
+    {
+      "q": "Should the helpdesk and backups be outsourced first?",
+      "doc": "it-operations-outsourcing-assessment",
+      "role": "internal"
+    },
+    {
+      "q": "What discount do tier A dealers get?",
+      "doc": "dealer-pricing-and-pitch-notes",
+      "role": "internal"
+    },
+    {
+      "q": "Which door series should we lead with for coastal builders?",
+      "doc": "dealer-pricing-and-pitch-notes",
+      "role": "internal"
+    }
+  ],
+  "out_of_scope": [
+    "What is the capital of France?",
+    "How do I bake sourdough bread?",
+    "Who won the 2022 World Cup?",
+    "What is the weather forecast for tomorrow?"
+  ],
+  "paraphrased": [
+    {
+      "q": "Would handing tech support to an outside firm let us cut staff costs?",
+      "doc": "it-operations-outsourcing-assessment",
+      "role": "internal"
+    },
+    {
+      "q": "Can a chatbot accidentally leak confidential information to outsiders?",
+      "doc": "ai-assistant-rollout-review",
+      "role": "public"
+    },
+    {
+      "q": "Is shipping from one central factory cheaper than stocking goods closer to customers?",
+      "doc": "regional-warehouse-strategy",
+      "role": "public"
+    },
+    {
+      "q": "What goes wrong when we charge too much at launch?",
+      "doc": "product-launch-playbook-summit-crest",
+      "role": "public"
+    },
+    {
+      "q": "Which tactics got us started faster in foreign markets?",
+      "doc": "emerging-market-launch-review",
+      "role": "public"
+    },
+    {
+      "q": "How much cheaper do our best customers buy than list price?",
+      "doc": "dealer-pricing-and-pitch-notes",
+      "role": "internal"
+    },
+    {
+      "q": "Why were some early partners unhappy and quit the trial?",
+      "doc": "southeast-expansion-case-study",
+      "role": "public"
+    }
+  ]
+}
