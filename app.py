@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from atlas_rag import config  # noqa: E402
 from atlas_rag.cli import build, make_agent  # noqa: E402
+import present_tools  # noqa: E402
 
 st.set_page_config(page_title="Atlas Decision Support", page_icon="🧭", layout="wide")
 
@@ -253,6 +254,7 @@ def presentation():
     i = min(max(st.session_state.slide, 0), n - 1)
     with st.sidebar:
         st.divider()
+        st.caption("Arrow keys (or Page Up/Down) change slides. Click the page first if they do not respond.")
         pick = st.selectbox("Jump to slide", range(n), index=i, format_func=lambda j: f"{j + 1}. {SLIDES[j][0]}")
         if pick != i:
             st.session_state.slide = pick
@@ -268,6 +270,8 @@ def presentation():
         st.session_state.slide = i + 1
         st.rerun()
 
+
+present_tools.install()
 
 if view == "Presentation":
     presentation()

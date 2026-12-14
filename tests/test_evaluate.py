@@ -64,3 +64,12 @@ class AppTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_present_tools_has_keys_and_recorder():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import present_tools
+    for needle in ("ArrowRight", "ArrowLeft", "MediaRecorder", "getDisplayMedia", "__atlasPresent"):
+        assert needle in present_tools.SCRIPT

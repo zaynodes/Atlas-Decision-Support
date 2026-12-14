@@ -40,6 +40,17 @@ streamlit run app.py
 
 `streamlit run app.py` opens one window with two views. **Presentation** is a nine-slide deck about the project (problem, architecture, RAG steps, decision tree, live demo, evaluation, limitations, code). The live demo and the evaluation results are inside the deck, so nothing has to be switched between during a talk. **Live demo** shows the agent on its own. The sidebar keeps the role, answer style and number of passages available on every slide.
 
+### Recording yourself
+
+The presentation view has a small **Recorder** panel (top right, draggable, hide with the x). Arrow keys and Page Up/Down change slides.
+
+1. Click **Turn camera on** and allow the camera. Your face shows in the round bubble.
+2. Click **Start recording**, choose **This tab** in the browser's share dialog, and allow the microphone.
+3. Present. The recording captures the slides, the live demo and your camera bubble, plus your voice.
+4. Click **Stop and save**. A `.webm` file lands in your Downloads folder. Use Chrome or Edge.
+
+The keys and recorder live in `present_tools.py`.
+
 ## Evaluation
 
 ```bash
@@ -73,7 +84,7 @@ python -m atlas_rag.cli chat
 python -m pytest -q
 ```
 
-There are 27 tests. They need no network and no API key. They cover chunking, index save and load, stale-index rebuilds, the public and internal access rule, refusals, follow-ups, both answer modes, the Claude path using a fake client, the evaluation (including that no internal passage leaks), and that every slide of the app renders.
+There are 28 tests. They need no network and no API key. They cover chunking, index save and load, stale-index rebuilds, the public and internal access rule, refusals, follow-ups, both answer modes, the Claude path using a fake client, the evaluation (including that no internal passage leaks), and that every slide of the app renders.
 
 ## Adding your own documents
 
