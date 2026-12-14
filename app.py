@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from atlas_rag import config  # noqa: E402
 from atlas_rag.cli import build, make_agent  # noqa: E402
+from atlas_rag.generator import generator_from_key  # noqa: E402
 import present_tools  # noqa: E402
 
 st.set_page_config(page_title="Atlas Decision Support", page_icon="🧭", layout="wide")
@@ -42,6 +43,7 @@ def load_results():
 agent = get_agent()
 if "chat" not in st.session_state:
     st.session_state.chat = []  # list of (question, Answer)
+    st.session_state.history = []  # this visitor's conversation memory
     st.session_state.pending = None
     st.session_state.slide = 0
 
@@ -58,13 +60,38 @@ with st.sidebar:
     st.divider()
     st.write(f"**Embedder:** {agent.retriever.embedder.name}")
     st.write(f"**Vector index:** {agent.retriever.index.backend}, {len(agent.retriever.index.chunks)} chunks")
-    st.write(f"**Generator:** {getattr(agent.generator, 'name', 'unknown')}")
+    user_gen = st.session_state.get("user_gen")
+    active = user_gen or agent.generator
+    st.write(f"**Generator:** {getattr(active, 'name', 'unknown')}")
+    with st.expander("Use your own API key", expanded=user_gen is None):
+        if user_gen is None:
+            key = st.text_input("Enter API key", type="password", placeholder="sk-ant-...  or  sk-...",
+                                help="Anthropic (sk-ant-...) or OpenAI (sk-...). Without a key the app answers from the documents with no AI model.")
+            if st.button("Use this key") and key:
+                try:
+                    g = generator_from_key(key)
+                    with st.spinner("Checking the key..."):
+                        g.ping()
+                    st.session_state.user_gen = g
+                    st.rerun()
+                except ValueError as exc:
+                    st.error(str(exc))
+                except Exception as exc:
+                    st.error(f"The key was not accepted ({type(exc).__name__}). Check it and try again.")
+        else:
+            st.success("Your key is active for this browser session.")
+            if st.button("Remove key"):
+                del st.session_state["user_gen"]
+                st.rerun()
+        st.caption("The key stays in this session's memory only. It is never saved to disk or logged, and it is "
+                   "sent only to Anthropic or OpenAI. On a shared website, use a throwaway key with a low spending limit.")
     if st.button("Rebuild index"):
         build("auto")
         st.cache_resource.clear()
         st.rerun()
     if st.button("Clear conversation"):
         agent.reset()
+        st.session_state.history = []
         st.session_state.chat = []
         st.rerun()
     st.caption("Atlas safeguards: the public role can never retrieve internal documents, "
@@ -99,7 +126,8 @@ def render_demo():
     question = st.chat_input("Ask a decision question") or st.session_state.pending
     st.session_state.pending = None
     if question:
-        ans = agent.ask(question, mode=mode, role=role, k=k)
+        ans = agent.ask(question, mode=mode, role=role, k=k,
+                        generator=st.session_state.get("user_gen"), history=st.session_state.history)
         st.session_state.chat.append((question, ans))
         st.rerun()
 

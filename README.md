@@ -40,6 +40,10 @@ streamlit run app.py
 
 `streamlit run app.py` opens one window with two views. **Presentation** is a nine-slide deck about the project (problem, architecture, RAG steps, decision tree, live demo, evaluation, limitations, code). The live demo and the evaluation results are inside the deck, so nothing has to be switched between during a talk. **Live demo** shows the agent on its own. The sidebar keeps the role, answer style and number of passages available on every slide.
 
+### Trying it with your own API key
+
+Open **Use your own API key** in the sidebar, paste a key and click **Use this key**. Anthropic keys (`sk-ant-...`) switch the agent to Claude, and OpenAI keys (`sk-...`) switch it to an OpenAI model. The key is checked with a tiny test request first. It is held in that browser session's memory only, is never saved or logged, and is sent only to Anthropic or OpenAI. Each visitor also gets their own conversation memory, so people trying the app online do not see each other's questions. Without a key the app answers from the documents with no AI model.
+
 ### Recording yourself
 
 The presentation view has a small **Recorder** panel (top right, draggable, hide with the x). Arrow keys and Page Up/Down change slides.
@@ -84,7 +88,7 @@ python -m atlas_rag.cli chat
 python -m pytest -q
 ```
 
-There are 28 tests. They need no network and no API key. They cover chunking, index save and load, stale-index rebuilds, the public and internal access rule, refusals, follow-ups, both answer modes, the Claude path using a fake client, the evaluation (including that no internal passage leaks), and that every slide of the app renders.
+There are 29 tests. They need no network and no API key. They cover chunking, index save and load, stale-index rebuilds, the public and internal access rule, refusals, follow-ups, both answer modes, the Claude path using a fake client, the evaluation (including that no internal passage leaks), and that every slide of the app renders.
 
 ## Adding your own documents
 

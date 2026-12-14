@@ -53,9 +53,10 @@ class AtlasAgent:
     def reset(self) -> None:
         self.history.clear()
 
-    def _rewrite(self, question: str, role: str) -> tuple[str, bool]:
+    def _rewrite(self, question: str, role: str, history=None) -> tuple[str, bool]:
         """Short follow-ups ("What are the risks?") borrow the previous question's topic."""
-        if not self.history:
+        history = self.history if history is None else history
+        if not history:
             return question, False
         words = question.split()
         looks_like_followup = bool(_PRONOUN.search(question)) or (len(words) <= 6 and bool(_CUE.search(question)))
@@ -64,7 +65,7 @@ class AtlasAgent:
         own = self.retriever.search(question, 1, role)
         if own and own[0].score >= self.retriever.embedder.high:
             return question, False
-        return f"{self.history[-1][0]} {question}", True
+        return f"{history[-1][0]} {question}", True
 
     # --- confidence ------------------------------------------------------------
     def _confidence(self, hits) -> tuple[str, str]:
@@ -86,13 +87,18 @@ class AtlasAgent:
             f.write(json.dumps(rec) + "\n")
 
     # --- main entry ------------------------------------------------------------
-    def ask(self, question: str, mode: str = "full", role: str = "public", k: int | None = None) -> Answer:
+    def ask(self, question: str, mode: str = "full", role: str = "public", k: int | None = None,
+            generator=None, history: list | None = None) -> Answer:
+        """``generator`` and ``history`` are optional per-call overrides, so one shared agent can serve
+        many visitors, each with their own API key and conversation."""
+        generator = generator or self.generator
+        history = self.history if history is None else history
         if mode not in ("full", "summary"):
             raise ValueError("mode must be 'full' or 'summary'")
         question = question.strip()
-        query, followup = self._rewrite(question, role)
+        query, followup = self._rewrite(question, role, history)
         hits = self.retriever.search(query, k or config.TOP_K, role)
-        backend = getattr(self.generator, "name", "generator")
+        backend = getattr(generator, "name", "generator")
         minimum = self.retriever.embedder.minimum
 
         if not hits or hits[0].score < minimum:
@@ -102,19 +108,19 @@ class AtlasAgent:
                       "I have noted the question so the team can add content."),
                 confidence="Low", mode=mode, backend=backend, refused=True, query_used=query, followup=followup,
             )
-            self.history.append((question, ans.text))
+            history.append((question, ans.text))
             return ans
 
         hits = [h for h in hits if h.score >= minimum]
         sources = [Source(n, h.chunk.title, h.chunk.section, h.chunk.doc, h.chunk.visibility, h.score, h.chunk.text)
                    for n, h in enumerate(hits, 1)]
         try:
-            body = self.generator.generate(question, hits, mode, self.history)
+            body = generator.generate(question, hits, mode, history)
         except Exception as exc:  # API error: degrade, do not fail
-            body = ExtractiveGenerator().generate(question, hits, mode, self.history)
+            body = ExtractiveGenerator().generate(question, hits, mode, history)
             backend = f"extractive (fallback after {type(exc).__name__})"
         conf, why = self._confidence(hits)
         text = f"{body}\n\n**Confidence: {conf}** ({why})\n\n{REVIEW_NOTE}"
         ans = Answer(text, sources, conf, mode, backend, followup, False, query)
-        self.history.append((question, body))
+        history.append((question, body))
         return ans

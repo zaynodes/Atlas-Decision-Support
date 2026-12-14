@@ -73,3 +73,23 @@ def test_present_tools_has_keys_and_recorder():
     import present_tools
     for needle in ("ArrowRight", "ArrowLeft", "MediaRecorder", "getDisplayMedia", "__atlasPresent"):
         assert needle in present_tools.SCRIPT
+
+
+def test_key_detection_and_per_call_overrides():
+    import pytest
+    from atlas_rag.cli import make_agent
+    from atlas_rag.generator import ExtractiveGenerator, OpenAIGenerator, generator_from_key
+
+    assert isinstance(generator_from_key("sk-test123"), OpenAIGenerator)
+    with pytest.raises(ValueError):
+        generator_from_key("hello")
+
+    class Fake:
+        name = "fake"
+        def generate(self, question, hits, mode="full", history=None):
+            return "answer [1]"
+
+    agent = make_agent("hashing", generator=ExtractiveGenerator())
+    mine, shared_before = [], list(agent.history)
+    ans = agent.ask("What factors should we consider when expanding into a new region?", generator=Fake(), history=mine)
+    assert ans.backend == "fake" and len(mine) == 1 and agent.history == shared_before

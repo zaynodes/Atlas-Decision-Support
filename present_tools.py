@@ -11,6 +11,7 @@ parent page, which means it survives slide changes and an in-progress recording 
                The recording is saved as a .webm file when you press Stop.
 """
 
+import streamlit as st
 import streamlit.components.v1 as components
 
 SCRIPT = r"""
@@ -151,4 +152,7 @@ SCRIPT = r"""
 
 def install() -> None:
     """Add arrow-key navigation and the recorder panel to the page (once per browser session)."""
-    components.html(SCRIPT, height=0)
+    if hasattr(st, "iframe"):  # newer Streamlit; components.v1.html is deprecated there
+        st.iframe(SCRIPT, height=1)
+    else:
+        components.html(SCRIPT, height=0)

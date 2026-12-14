@@ -11,8 +11,11 @@ Both answer only from the numbered passages and cite them as [n].
 
 from __future__ import annotations
 
+import json
 import os
 import re
+import urllib.error
+import urllib.request
 
 from . import config
 
@@ -142,6 +145,59 @@ class ClaudeGenerator:
             messages=[{"role": "user", "content": user}],
         )
         return "".join(getattr(b, "text", "") for b in resp.content).strip()
+
+
+def _prompt(question, hits, mode, history):
+    convo = ""
+    if history:
+        convo = "Earlier in this conversation:\n" + "\n".join(f"Q: {q}\nA: {a[:600]}" for q, a in history[-2:]) + "\n\n"
+    return f"{convo}Context passages:\n\n{format_context(hits)}\n\nQuestion: {question}\n\n{FORMATS[mode]}"
+
+
+class OpenAIGenerator:
+    """Same job as ClaudeGenerator, for an OpenAI key. Uses plain HTTPS, so it needs no extra package."""
+
+    URL = "https://api.openai.com/v1/chat/completions"
+
+    def __init__(self, api_key: str, model: str = "gpt-4o-mini"):
+        self.api_key, self.model = api_key, model
+        self.name = f"OpenAI ({model})"
+
+    def _call(self, messages, max_tokens):
+        body = json.dumps({"model": self.model, "messages": messages, "max_tokens": max_tokens}).encode()
+        req = urllib.request.Request(self.URL, data=body, headers={
+            "Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.loads(r.read())["choices"][0]["message"]["content"].strip()
+        except urllib.error.HTTPError as exc:
+            raise RuntimeError(f"OpenAI returned HTTP {exc.code}") from None
+
+    def generate(self, question: str, hits, mode: str = "full", history=None) -> str:
+        return self._call([{"role": "system", "content": SYSTEM_PROMPT},
+                           {"role": "user", "content": _prompt(question, hits, mode, history)}], 900)
+
+    def ping(self) -> None:
+        self._call([{"role": "user", "content": "Reply with the word ok."}], 5)
+
+
+def _claude_ping(self) -> None:
+    self.client.messages.create(model=self.model, max_tokens=5, messages=[{"role": "user", "content": "Reply with the word ok."}])
+
+
+ClaudeGenerator.ping = _claude_ping
+
+
+def generator_from_key(api_key: str):
+    """Build a generator from a pasted key. Anthropic keys start with sk-ant-, OpenAI keys with sk-."""
+    key = (api_key or "").strip()
+    if key.startswith("sk-ant-"):
+        import anthropic  # lazy import
+
+        return ClaudeGenerator(client=anthropic.Anthropic(api_key=key))
+    if key.startswith("sk-"):
+        return OpenAIGenerator(key)
+    raise ValueError("That does not look like an Anthropic (sk-ant-...) or OpenAI (sk-...) key.")
 
 
 def pick_generator():
